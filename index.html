@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>名片掃描</title>
+<script>
+const BACKEND='https://script.google.com/macros/s/AKfycbxQpbG2F_ZVIB3FD4G9yAb-cGwAklo3M5K50QNb9tjXE8LH6aqgga6OarTGF-xdqfcu/exec';
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eef1f5);--soft:light-dark(#5a6270,#a5adba);--line:light-dark(#d5d9e0,#333a46);--field:light-dark(#0b4f8a,#083a66);--link:light-dark(#0b4f8a,#8cc4f5);--bad:light-dark(#b3131b,#ff8d8d);--ok:light-dark(#0b6b3a,#6fd6a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button,input,.btn{font:inherit}a{color:var(--link)}
+:focus-visible,.btn:focus-within{outline:3px solid #ffd23f;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:var(--field);color:#fff;padding:24px 16px 28px}
+.in{max-width:720px;margin:auto}
+h1{font-size:34px;line-height:1.1;font-weight:800;margin:0 0 6px}
+.top p{margin:0}
+.view{position:relative;aspect-ratio:1.75;max-width:440px;margin:22px auto;display:grid;place-items:center;overflow:hidden;background:linear-gradient(#ffd23f,#ffd23f) 0 0/44px 5px,linear-gradient(#ffd23f,#ffd23f) 0 0/5px 44px,linear-gradient(#ffd23f,#ffd23f) 100% 0/44px 5px,linear-gradient(#ffd23f,#ffd23f) 100% 0/5px 44px,linear-gradient(#ffd23f,#ffd23f) 0 100%/44px 5px,linear-gradient(#ffd23f,#ffd23f) 0 100%/5px 44px,linear-gradient(#ffd23f,#ffd23f) 100% 100%/44px 5px,linear-gradient(#ffd23f,#ffd23f) 100% 100%/5px 44px;background-repeat:no-repeat}
+.view img{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:contain}
+.demo{width:76%;aspect-ratio:1.75;background:#fff;color:#10131a;padding:6%;border-radius:3px;transform:rotate(-3deg);display:flex;flex-direction:column;justify-content:space-between}
+.demo b{font-size:24px;line-height:1.1}.demo i{display:block;height:6px;background:#c9d3de;margin-top:7px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:26px;font-weight:800;cursor:pointer;background:#ffd23f;color:#10131a}
+.btn.alt{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.btn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
+.both{display:flex;gap:10px;align-items:center;justify-content:center;min-height:44px;margin-top:8px}
+.both input{width:20px;height:20px}
+
+main{padding:24px 16px 56px}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px}
+h2{font-size:22px;margin:0}.bar a{display:inline-flex;align-items:center;min-height:44px}
+#warn{color:var(--bad);margin:0 0 12px}#none{color:var(--soft)}
+article{border-top:1px solid var(--line);padding:18px 0}
+article h3{font-size:20px;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.st{font-weight:500;margin:0 0 4px}.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}.st.run{color:var(--soft)}
+dl{display:grid;grid-template-columns:5em minmax(0,1fr);gap:2px 12px;margin:8px 0}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:22px;background:none;color:inherit;cursor:pointer;font-weight:500}
+.row button.go{background:var(--field);color:#fff;border-color:var(--field)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 14px;margin:10px 0}
+form label{font-size:14px;color:var(--soft)}form input{display:block;width:100%;min-height:44px;padding:0 10px;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
+form .row{grid-column:1/-1}
+
+.view video{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:cover;background:#000}
+button.btn{border:0}button:disabled{opacity:.55;cursor:default}
+.pin{max-width:440px;margin:22px auto 0;display:flex;gap:10px;flex-wrap:wrap}.pin label{flex:1 1 100%}
+.pin input{flex:1 1 180px;min-height:52px;border:0;border-radius:4px;padding:0 14px;font-size:16px;background:#fff;color:#10131a}
+.note{text-align:center;min-height:1.6em;margin:10px 0 0!important}
+</style></head><body>
+<header class="top"><div class="in">
+<h1>名片掃描</h1><p>用手機或電腦鏡頭拍名片，自動存進客戶名單。</p>
+<form class="pin" id="pinform" style="display:none"><label for="pin" style="color:#fff;font-size:16px">請輸入通行碼</label><input id="pin" type="password" autocomplete="current-password" required><button class="btn">開始使用</button></form>
+<div id="app" hidden>
+<div class="view" id="view"><div class="demo" id="demo" aria-hidden="true"><b>把名片放進框內</b><span><i style="width:70%"></i><i style="width:52%"></i><i style="width:60%"></i></span></div><video id="v" playsinline muted hidden></video></div>
+<div class="acts"><button class="btn" id="open" type="button">開啟相機</button><button class="btn" id="shot" type="button" hidden>拍照</button><button class="btn alt" id="flip" type="button" hidden>切換鏡頭</button>
+<label class="btn alt">選照片<input type="file" id="file" accept="image/*" multiple></label></div>
+<label class="both"><input type="checkbox" id="both">這張名片要拍正反兩面</label>
+</div><p class="note" id="note" role="status"></p>
+</div></header>
+<main><div class="in"><div class="bar"><h2>這次掃描的名片</h2></div>
+<p id="none">還沒有名片。拍一張就會出現在這裡。</p><div id="list" aria-live="polite"></div></div></main>
+<script>
+{
+const F=['姓名','英文姓名','公司名稱','部門','職稱','手機','公司電話','傳真','Email','網站','地址','LINE / 社群','統一編號','備註'];
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const note=t=>$('note').textContent=t||'';
+let pin='',items=[],front=null,stream=null,facing='environment',chain=Promise.resolve();
+try{pin=localStorage.getItem('card-pin')||''}catch{}
+const showPin=t=>{stop();$('app').hidden=true;$('pinform').style.display='';note(t)};
+const showApp=()=>{$('pinform').style.display='none';$('app').hidden=false;note('')};
+
+async function api(body){
+  let r;
+  // text/plain 可避免 Apps Script 不支援的 CORS 預檢
+  try{r=await(await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pin})})).json()}
+  catch{throw Error('連不上後台，請檢查網路後重試')}
+  if(!r.ok){if(r.badPin){try{localStorage.removeItem('card-pin')}catch{}showPin(r.error)}throw Error(r.error||'發生錯誤')}
+  return r;
+}
+$('pinform').onsubmit=async e=>{e.preventDefault();pin=$('pin').value;note('確認中…');
+  try{await api({action:'ping'});try{localStorage.setItem('card-pin',pin)}catch{}$('pin').value='';showApp()}catch(x){note(x.message)}};
+
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('v').hidden=$('shot').hidden=$('flip').hidden=true;$('demo').hidden=$('open').hidden=false}
+async function start(){
+  stop();note('');
+  if(!navigator.mediaDevices?.getUserMedia)return note('這個瀏覽器不能直接開相機，請按「選照片」，或改用 Chrome、Safari 開啟。');
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}}});
+    $('v').srcObject=stream;await $('v').play();
+    $('v').hidden=$('shot').hidden=false;$('demo').hidden=$('open').hidden=true;
+    $('flip').hidden=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput').length<2;
+  }catch(e){stop();note({NotAllowedError:'相機沒有開啟權限，請在瀏覽器的網站設定中允許相機。',NotFoundError:'找不到相機，請按「選照片」。',NotReadableError:'相機正被其他程式使用，請先關閉該程式。'}[e.name]||'相機打不開，請按「選照片」。')}
+}
+$('open').onclick=start;$('flip').onclick=()=>{facing=facing==='environment'?'user':'environment';start()};
+addEventListener('pagehide',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+
+function jpeg(src,w,h){
+  const s=Math.min(1,1800/Math.max(w,h)),c=el('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.88).split(',')[1];
+}
+async function load(f){
+  const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();return jpeg(i,i.naturalWidth,i.naturalHeight)}
+  catch{throw Error('這張照片打不開，請改用 JPG 或 PNG')}finally{URL.revokeObjectURL(u)}
+}
+function take(img){
+  if($('both').checked){if(!front){front=img;note('正面拍好了，請翻面再拍一張。');return}
+    const f=front;front=null;note('');return scan([f,img])}
+  note('拍好了，正在辨識。可以繼續拍下一張。');scan([img]);
+}
+$('both').onchange=()=>{front=null;note('')};
+$('shot').onclick=()=>{const v=$('v');if(v.videoWidth)take(jpeg(v,v.videoWidth,v.videoHeight))};
+$('file').onchange=async e=>{const fs=[...e.target.files].slice(0,20);e.target.value='';for(const f of fs){try{take(await load(f))}catch(x){note(x.message)}}};
+
+function scan(images){const it={images,st:'run',msg:'等待辨識…'};items.unshift(it);draw();run(it)}
+const run=it=>chain=chain.then(async()=>{
+  it.st='run';it.msg='正在辨識…';draw();
+  try{const r=await api({action:'scan',images:it.images});
+    items.splice(items.indexOf(it),1,...r.cards.map(c=>({rec:c.card,st:c.status==='saved'?'ok':'dup',msg:c.status==='saved'?'已存入客戶名單':'客戶名單裡已有這個人，尚未重複存入'})));note('');
+  }catch(e){it.st='bad';it.msg='沒有完成：'+e.message}draw()});
+const force=it=>chain=chain.then(async()=>{it.st='run';it.msg='正在存入…';draw();
+  try{await api({action:'save',card:it.rec});it.st='ok';it.msg='已存入客戶名單'}catch(e){it.st='dup';it.msg='沒有存成功：'+e.message}draw()});
+function draw(){
+  $('none').hidden=!!items.length;
+  $('list').replaceChildren(...items.map(it=>{
+    const a=el('article');a.append(el('p','st '+({ok:'ok',run:'run'}[it.st]||'bad'),it.msg));
+    const row=el('div','row'),b=(t,f)=>{const x=el('button','go',t);x.type='button';x.onclick=f;row.append(x)};
+    if(it.rec){const r=it.rec;a.append(el('h3','',r['姓名']||r['英文姓名']||r['公司名稱']||'未讀到姓名'));
+      const d=el('dl');F.slice(1).forEach(k=>{if(r[k])d.append(el('dt','',k),el('dd','',r[k]))});a.append(d);
+      if(it.st==='dup')b('仍要存入',()=>force(it));
+    }else if(it.st==='bad')b('重試',()=>run(it));
+    a.append(row);return a}));
+}
+if(!BACKEND)note('還沒設定後台網址。');else if(pin)showApp();else showPin('');
+}
+</script></body></html>
