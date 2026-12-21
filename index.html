@@ -74,10 +74,10 @@ const showPin=t=>{stop();$('app').hidden=true;$('pinform').style.display='';note
 const showApp=()=>{$('pinform').style.display='none';$('app').hidden=false;note('')};
 
 async function api(body){
-  let r;
+  let r;const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),60000);
   // text/plain 可避免 Apps Script 不支援的 CORS 預檢
-  try{r=await(await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pin})})).json()}
-  catch{throw Error('連不上後台，請檢查網路後重試')}
+  try{r=await(await fetch(BACKEND,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pin})})).json()}
+  catch{throw Error(ctl.signal.aborted?'等太久了，請按重試（已存入的不會重複存）':'連不上後台，請檢查網路後重試')}finally{clearTimeout(timer)}
   if(!r.ok){if(r.badPin){try{localStorage.removeItem('card-pin')}catch{}showPin(r.error)}throw Error(r.error||'發生錯誤')}
   return r;
 }
